@@ -1,3 +1,6 @@
+* Sun Dec 06 2026 Michal Kasik <MiPal666@users.noreply.github.com> - 1.0.1-1
+- Fix application icon corner transparency in all four icon sizes.
+
 * Sun Dec 06 2026 Michal Kasik <MiPal666@users.noreply.github.com> - 1.0.0-1
 - Promote Felis BT Battery Audio to the first stable 1.0.0 release.
 - Add a new application icon in the Felis family style.

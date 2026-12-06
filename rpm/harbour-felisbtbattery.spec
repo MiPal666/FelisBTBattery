@@ -1,6 +1,6 @@
 Name:       harbour-felisbtbattery
 Summary:    Bluetooth audio battery monitor and connection control for Sailfish OS
-Version:    1.0.0
+Version:    1.0.1
 Release:    1
 Group:      Qt/Qt
 License:    GPL-3.0-or-later AND GPL-2.0-or-later
