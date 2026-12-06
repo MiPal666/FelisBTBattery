@@ -3,6 +3,11 @@ TARGET = harbour-felisbtbattery
 CONFIG += sailfishapp sailfishapp_i18n c++11
 QT += core qml quick dbus
 
+FELISBTBATTERY_BUILD_VERSION = $$VERSION
+isEmpty(FELISBTBATTERY_BUILD_VERSION): FELISBTBATTERY_BUILD_VERSION = development
+!isEmpty(VERSION):!isEmpty(RELEASE): FELISBTBATTERY_BUILD_VERSION = $${VERSION}-$${RELEASE}
+DEFINES += APP_VERSION=\\\"$$FELISBTBATTERY_BUILD_VERSION\\\"
+
 SOURCES += \
     src/main.cpp \
     src/bluetoothdevicemodel.cpp

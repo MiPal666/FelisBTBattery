@@ -1,3 +1,10 @@
+* Sun Dec 06 2026 Michal Kasik <MiPal666@users.noreply.github.com> - 1.0.0-1
+- Promote Felis BT Battery Audio to the first stable 1.0.0 release.
+- Add a new application icon in the Felis family style.
+- Standardize the About page and use application version 1.0.0-1.
+- Replace the former NOTICE page with a compatibility note and GitHub feedback link.
+- Keep Bluetooth device monitoring and bundled oFono backend unchanged.
+
 * Mon Oct 12 2026 Michal Kasik <MiPal666@users.noreply.github.com> - 0.2.1-1
 - Add native Sailfish Bluetooth device-type icons using Sailfish.Bluetooth.
 - Export BlueZ Device1 Class to QML for BluetoothDeviceInfo icon selection.

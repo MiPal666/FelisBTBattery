@@ -17,7 +17,7 @@ Page {
                 onClicked: pageStack.push(Qt.resolvedUrl("AboutPage.qml"))
             }
             MenuItem {
-                text: qsTr("NOTICE!")
+                text: qsTr("Compatibility note")
                 onClicked: pageStack.push(Qt.resolvedUrl("NoticePage.qml"))
             }
             MenuItem {

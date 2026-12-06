@@ -30,7 +30,7 @@ Tested Bluetooth audio devices include Soundcore Liberty 5, Marshall Major IV, L
 
 Normal playback, reconnects and Bluetooth phone calls were tested with the bundled backend. General Bluetooth/audio routing problems that may occur independently in the Sailfish OS stack are outside the scope of this application.
 
-## NOTICE / known limitations
+## Compatibility note
 
 The application is primarily tested with Bluetooth audio devices.
 
@@ -42,7 +42,7 @@ The GUI can represent multiple `Battery1` components such as left, right and cas
 
 Support is intentionally generic: if BlueZ exposes `org.bluez.Battery1` for a paired non-audio device, the GUI is intended to display it. Suitable physical non-audio hardware reporting a usable BlueZ battery value was not available for testing.
 
-Reports from users with separate left/right/case BlueZ batteries or battery-reporting non-audio devices are very welcome.
+Feedback about any Bluetooth device, whether it works correctly or not, is welcome on [GitHub Issues](https://github.com/MiPal666/FelisBTBattery/issues). Please include the device model, Sailfish OS version and which battery values are displayed.
 
 ## Architecture
 
@@ -101,3 +101,7 @@ busctl --system call org.ofono /org/ofono/felisbtbattery org.feliscatus.FelisBTB
 ## License
 
 The GUI is GPL-3.0-or-later. The bundled oFono plugin is GPL-2.0-or-later; its license text is stored in `backend/LICENSE.GPL-2.0`.
+
+Created by Michal with the assistance of Klára (AI).
+
+Felis application family: https://apps.feliscatus.cz

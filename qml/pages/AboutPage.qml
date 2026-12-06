@@ -17,12 +17,32 @@ Page {
                 title: qsTr("About")
             }
 
+            Image {
+                anchors.horizontalCenter: parent.horizontalCenter
+                source: "/usr/share/icons/hicolor/172x172/apps/harbour-felisbtbattery.png"
+                width: Theme.itemSizeHuge * 2
+                height: width
+                fillMode: Image.PreserveAspectFit
+                smooth: true
+            }
+
             Label {
                 width: parent.width - 2 * Theme.horizontalPageMargin
                 x: Theme.horizontalPageMargin
                 text: "Felis BT Battery Audio"
                 color: Theme.highlightColor
                 font.pixelSize: Theme.fontSizeLarge
+                horizontalAlignment: Text.AlignHCenter
+            }
+
+            Label {
+                width: parent.width - 2 * Theme.horizontalPageMargin
+                x: Theme.horizontalPageMargin
+                wrapMode: Text.WordWrap
+                text: qsTr("Version %1").arg(APP_VERSION)
+                color: Theme.secondaryColor
+                font.pixelSize: Theme.fontSizeSmall
+                horizontalAlignment: Text.AlignHCenter
             }
 
             Label {
@@ -37,7 +57,15 @@ Page {
                 width: parent.width - 2 * Theme.horizontalPageMargin
                 x: Theme.horizontalPageMargin
                 wrapMode: Text.WordWrap
-                text: qsTr("Tap a paired device to connect or disconnect it through BlueZ.")
+                text: qsTr("Shows battery values actually reported by Bluetooth devices and lets you connect or disconnect paired devices through BlueZ.")
+                color: Theme.primaryColor
+            }
+
+            Label {
+                width: parent.width - 2 * Theme.horizontalPageMargin
+                x: Theme.horizontalPageMargin
+                wrapMode: Text.WordWrap
+                text: qsTr("The package also includes the FelisBTBattery oFono companion plugin, which publishes supported HFP audio battery reports to BlueZ.")
                 color: Theme.secondaryColor
                 font.pixelSize: Theme.fontSizeSmall
             }
@@ -46,7 +74,7 @@ Page {
                 width: parent.width - 2 * Theme.horizontalPageMargin
                 x: Theme.horizontalPageMargin
                 wrapMode: Text.WordWrap
-                text: qsTr("The application shows only battery information actually reported by Bluetooth devices. It does not estimate charge from voltage.")
+                text: qsTr("It does not estimate battery charge and does not use vendor-specific battery protocols.")
                 color: Theme.secondaryColor
                 font.pixelSize: Theme.fontSizeSmall
             }
@@ -55,18 +83,38 @@ Page {
                 width: parent.width - 2 * Theme.horizontalPageMargin
                 x: Theme.horizontalPageMargin
                 wrapMode: Text.WordWrap
-                text: qsTr("The package includes the FelisBTBattery oFono companion plugin, which publishes supported HFP audio battery reports to BlueZ.")
-                color: Theme.secondaryColor
-                font.pixelSize: Theme.fontSizeSmall
+                text: qsTr("Created by Michal with the assistance of Klára (AI).")
+                color: Theme.primaryColor
+            }
+
+            Button {
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: qsTr("Source code on GitHub")
+                onClicked: Qt.openUrlExternally("https://github.com/MiPal666/FelisBTBattery")
+            }
+
+            Button {
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: "apps.feliscatus.cz"
+                onClicked: Qt.openUrlExternally("https://apps.feliscatus.cz")
+            }
+
+            SectionHeader {
+                text: qsTr("License")
             }
 
             Label {
                 width: parent.width - 2 * Theme.horizontalPageMargin
                 x: Theme.horizontalPageMargin
                 wrapMode: Text.WordWrap
-                text: qsTr("Version 0.2.1")
-                color: Theme.secondaryColor
-                font.pixelSize: Theme.fontSizeExtraSmall
+                text: qsTr("This application is free software under GNU GPL version 3 or later (GPL-3.0-or-later). The bundled oFono companion plugin is licensed under GPL-2.0-or-later.")
+                color: Theme.primaryColor
+            }
+
+            Button {
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: qsTr("Open compatibility note")
+                onClicked: pageStack.push(Qt.resolvedUrl("NoticePage.qml"))
             }
         }
 

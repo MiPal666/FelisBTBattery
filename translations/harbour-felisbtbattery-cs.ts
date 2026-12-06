@@ -23,7 +23,7 @@
 <context>
     <name>MainPage</name>
     <message><source>About</source><translation>O aplikaci</translation></message>
-    <message><source>NOTICE!</source><translation>UPOZORNĚNÍ!</translation></message>
+    <message><source>Compatibility note</source><translation>Poznámka ke kompatibilitě</translation></message>
     <message><source>Refresh</source><translation>Obnovit</translation></message>
     <message><source>%1 paired · %2 connected · %3 reporting battery</source><translation>%1 spárovaných · %2 připojených · %3 hlásí baterii</translation></message>
     <message><source>Connected</source><translation>Připojeno</translation></message>
@@ -38,24 +38,32 @@
 </context>
 <context>
     <name>NoticePage</name>
-    <message><source>NOTICE!</source><translation>UPOZORNĚNÍ!</translation></message>
+    <message><source>Compatibility note</source><translation>Poznámka ke kompatibilitě</translation></message>
+    <message><source>Bluetooth devices come in many different configurations, and it is not possible for us to test every available model.</source><translation>Bluetooth zařízení existují v mnoha různých provedeních a není v našich možnostech otestovat všechny dostupné modely.</translation></message>
+    <message><source>Battery information, including separate values for the left and right earbuds and charging case, depends on the individual device and on what the system Bluetooth stack exposes through BlueZ.</source><translation>Informace o baterii, včetně samostatných hodnot pro levé a pravé sluchátko a nabíjecí pouzdro, závisí na konkrétním zařízení a na tom, co systémový Bluetooth stack zpřístupní přes BlueZ.</translation></message>
+    <message><source>Felis BT Battery Audio displays only values actually reported by the Bluetooth device and system stack. It never estimates battery levels.</source><translation>Felis BT Battery Audio zobrazuje pouze hodnoty, které skutečně hlásí Bluetooth zařízení a systémový stack. Stav baterie nikdy neodhaduje.</translation></message>
+    <message><source>We welcome feedback on GitHub about any Bluetooth device, whether it works correctly or not. Please include the device model, Sailfish OS version and which battery values are displayed.</source><translation>Uvítáme zkušenosti s jakýmkoli Bluetooth zařízením na GitHubu, ať už funguje správně, nebo ne. Uveďte prosím model zařízení, verzi Sailfish OS a které údaje o baterii se zobrazují.</translation></message>
+    <message><source>Open GitHub issues</source><translation>Otevřít GitHub Issues</translation></message>
+    <message><source>Tested environment</source><translation>Testované prostředí</translation></message>
     <message><source>Primary test scope: Bluetooth audio devices on Jolla Phone 2026 / Sailfish OS with BlueZ 5.87.</source><translation>Hlavní rozsah testování: Bluetooth audio zařízení na Jolla Phone 2026 / Sailfish OS s BlueZ 5.87.</translation></message>
     <message><source>Multiple batteries</source><translation>Více baterií</translation></message>
-    <message><source>The GUI can display multiple BlueZ Battery1 components (for example left, right and case), but this has not been verified on physical hardware. On the tested BlueZ 5.87 stack, TWS audio devices normally expose only a single HFP/aggregate battery value.</source><translation>GUI umí zobrazit více komponent BlueZ Battery1 (například levé, pravé a pouzdro), ale na fyzickém hardwaru to zatím nebylo možné ověřit. Na testovaném stacku BlueZ 5.87 TWS audio zařízení běžně zpřístupňují pouze jednu HFP/agregovanou hodnotu baterie.</translation></message>
+    <message><source>The GUI can display multiple BlueZ Battery1 components (for example left, right and case), but this has not been verified on physical hardware. On the tested BlueZ 5.87 stack, TWS audio devices normally expose only a single HFP or aggregate battery value.</source><translation>GUI umí zobrazit více komponent BlueZ Battery1 (například levé, pravé a pouzdro), ale na fyzickém hardwaru to zatím nebylo možné ověřit. Na testovaném stacku BlueZ 5.87 TWS audio zařízení běžně zpřístupňují pouze jednu HFP nebo agregovanou hodnotu baterie.</translation></message>
     <message><source>Non-audio devices</source><translation>Neaudio zařízení</translation></message>
     <message><source>Suitable non-audio hardware reporting a battery through BlueZ was not available for testing. Devices exposing the standard org.bluez.Battery1 interface are intended to be displayed, but this is currently unverified on real hardware.</source><translation>Pro test nebylo k dispozici vhodné neaudio zařízení, které hlásí baterii přes BlueZ. Zařízení zpřístupňující standardní rozhraní org.bluez.Battery1 má aplikace zobrazit, ale na skutečném hardwaru to zatím není ověřeno.</translation></message>
-    <message><source>No vendor-specific estimates</source><translation>Bez odhadů a protokolů výrobce</translation></message>
-    <message><source>Felis BT Battery Audio does not use vendor-specific battery protocols and never estimates charge. It shows only values actually reported by the Bluetooth device and system stack.</source><translation>Felis BT Battery Audio nepoužívá protokoly baterie specifické pro výrobce a stav nikdy neodhaduje. Zobrazuje pouze hodnoty, které skutečně hlásí Bluetooth zařízení a systémový stack.</translation></message>
-    <message><source>If you can test separate left/right/case batteries or a non-audio Bluetooth device exposing Battery1, please report your results on the project GitHub page.</source><translation>Pokud můžete otestovat samostatné baterie levého/pravého sluchátka a pouzdra nebo neaudio Bluetooth zařízení zpřístupňující Battery1, prosím napište výsledky na GitHub stránku projektu.</translation></message>
 </context>
 <context>
     <name>AboutPage</name>
     <message><source>About</source><translation>O aplikaci</translation></message>
+    <message><source>Version %1</source><translation>Verze %1</translation></message>
     <message><source>Bluetooth battery monitor and connection control for Sailfish OS.</source><translation>Sledování baterií a ovládání připojení Bluetooth zařízení pro Sailfish OS.</translation></message>
-    <message><source>Tap a paired device to connect or disconnect it through BlueZ.</source><translation>Klepnutím na spárované zařízení jej přes BlueZ připojíte nebo odpojíte.</translation></message>
-    <message><source>The application shows only battery information actually reported by Bluetooth devices. It does not estimate charge from voltage.</source><translation>Aplikace zobrazuje pouze informace o baterii skutečně hlášené Bluetooth zařízením. Stav baterie neodhaduje z napětí.</translation></message>
-    <message><source>The package includes the FelisBTBattery oFono companion plugin, which publishes supported HFP audio battery reports to BlueZ.</source><translation>Balíček obsahuje doprovodný oFono plugin FelisBTBattery, který publikuje podporované HFP údaje o baterii audio zařízení do BlueZ.</translation></message>
-    <message><source>Version 0.2.1</source><translation>Verze 0.2.1</translation></message>
+    <message><source>Shows battery values actually reported by Bluetooth devices and lets you connect or disconnect paired devices through BlueZ.</source><translation>Zobrazuje hodnoty baterie skutečně hlášené Bluetooth zařízeními a umožňuje připojit nebo odpojit spárovaná zařízení přes BlueZ.</translation></message>
+    <message><source>The package also includes the FelisBTBattery oFono companion plugin, which publishes supported HFP audio battery reports to BlueZ.</source><translation>Balíček také obsahuje doprovodný oFono plugin FelisBTBattery, který publikuje podporované HFP údaje o baterii audio zařízení do BlueZ.</translation></message>
+    <message><source>It does not estimate battery charge and does not use vendor-specific battery protocols.</source><translation>Stav baterie neodhaduje a nepoužívá protokoly baterie specifické pro výrobce.</translation></message>
+    <message><source>Created by Michal with the assistance of Klára (AI).</source><translation>Vytvořil Michal s pomocí Kláry (AI)</translation></message>
+    <message><source>Source code on GitHub</source><translation>Zdrojový kód na GitHubu</translation></message>
+    <message><source>License</source><translation>Licence</translation></message>
+    <message><source>This application is free software under GNU GPL version 3 or later (GPL-3.0-or-later). The bundled oFono companion plugin is licensed under GPL-2.0-or-later.</source><translation>Tato aplikace je svobodný software pod licencí GNU GPL verze 3 nebo novější (GPL-3.0-or-later). Přibalený doprovodný oFono plugin je licencován pod GPL-2.0-or-later.</translation></message>
+    <message><source>Open compatibility note</source><translation>Otevřít poznámku ke kompatibilitě</translation></message>
 </context>
 <context>
     <name>CoverPage</name>
