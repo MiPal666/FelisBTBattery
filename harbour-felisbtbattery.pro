@@ -35,6 +35,10 @@ DISTFILES += \
     backend/src/felisbtbattery.part3.inc \
     backend/src/felisbtbattery.part4.inc \
     backend/LICENSE.GPL-2.0 \
+    backend/tests/test-make-dependencies.sh \
+    backend/tests/test-pending-lifecycle.sh \
+    backend/tests/test-device-identity.sh \
+    backend/tests/test-rpm-scriptlets.sh \
     icons/86x86/harbour-felisbtbattery.png \
     icons/108x108/harbour-felisbtbattery.png \
     icons/128x128/harbour-felisbtbattery.png \

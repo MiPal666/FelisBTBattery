@@ -43,7 +43,7 @@ extern gboolean g_dbus_remove_watch(DBusConnection *connection, guint tag);
 
 #define PROVIDER_ROOT "/org/ofono/felisbtbattery"
 #define DIAGNOSTICS_IFACE "org.feliscatus.FelisBTBattery.Diagnostics1"
-#define PLUGIN_VERSION "0.2.1"
+#define PLUGIN_VERSION "0.2.2"
 
 struct battery_ctx {
 	gint refs;
@@ -56,7 +56,7 @@ struct battery_ctx {
 	char *source;
 	guint8 percentage;
 	gboolean battery_known;
-	gboolean resolving;
+	DBusPendingCall *resolve_pending;
 	gboolean exposed;
 };
 
@@ -71,6 +71,7 @@ enum provider_state {
 };
 
 static enum provider_state provider_state;
+static DBusPendingCall *provider_pending;
 static guint bluez_watch_id;
 static guint stock_hfp_check_id;
 static gboolean bluez_up;
@@ -118,6 +119,32 @@ static struct battery_ctx *ctx_ref(struct battery_ctx *ctx)
 
 static void emit_interfaces_removed(struct battery_ctx *ctx);
 
+/* All calls and context destruction run on the oFono main loop.
+ * The owner retains the pending call, never the other way round. */
+static void cancel_pending(DBusPendingCall **slot)
+{
+	DBusPendingCall *pending = *slot;
+
+	if (!pending)
+		return;
+	*slot = NULL;
+	dbus_pending_call_cancel(pending);
+	dbus_pending_call_unref(pending);
+}
+
+static DBusMessage *finish_pending(DBusPendingCall **slot,
+				DBusPendingCall *pending)
+{
+	DBusMessage *reply;
+
+	if (*slot != pending)
+		return NULL;
+	*slot = NULL;
+	reply = dbus_pending_call_steal_reply(pending);
+	dbus_pending_call_unref(pending);
+	return reply;
+}
+
 static void ctx_unref(void *data)
 {
 	struct battery_ctx *ctx = data;
@@ -125,6 +152,7 @@ static void ctx_unref(void *data)
 	if (!ctx || !g_atomic_int_dec_and_test(&ctx->refs))
 		return;
 
+	cancel_pending(&ctx->resolve_pending);
 	if (ctx->exposed)
 		emit_interfaces_removed(ctx);
 

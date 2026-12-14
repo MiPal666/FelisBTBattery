@@ -30,7 +30,7 @@ static void resolve_device(struct battery_ctx *ctx)
 	DBusPendingCall *pending = NULL;
 	const char *remote;
 
-	if (!bus_conn || ctx->device_path || ctx->resolving)
+	if (!bus_conn || !bluez_up || ctx->device_path || ctx->resolve_pending)
 		return;
 
 	remote = ofono_handsfree_card_get_remote(ctx->card);
@@ -44,27 +44,30 @@ static void resolve_device(struct battery_ctx *ctx)
 	if (!msg)
 		return;
 
-	ctx->resolving = TRUE;
 	diagnostics.resolve_attempt_count++;
 	if (!dbus_connection_send_with_reply(bus_conn, msg, &pending, -1) ||
 			!pending) {
-		ctx->resolving = FALSE;
 		dbus_message_unref(msg);
 		return;
 	}
 
-	dbus_pending_call_set_notify(pending, resolve_device_reply,
-				ctx_ref(ctx), ctx_unref);
-	dbus_pending_call_unref(pending);
+	ctx->resolve_pending = pending;
+	if (!dbus_pending_call_set_notify(pending, resolve_device_reply, ctx, NULL)) {
+		ofono_error(PLUGIN_NAME ": unable to install device lookup callback");
+		cancel_pending(&ctx->resolve_pending);
+	}
 	dbus_message_unref(msg);
 }
 
 static void provider_register_reply(DBusPendingCall *pending, void *user_data)
 {
-	DBusMessage *reply = dbus_pending_call_steal_reply(pending);
+	DBusMessage *reply;
 	GSList *l;
 
 	(void)user_data;
+	if (provider_pending != pending)
+		return;
+	reply = finish_pending(&provider_pending, pending);
 	if (!reply) {
 		provider_state = PROVIDER_NONE;
 		return;
@@ -99,7 +102,7 @@ static void provider_register(const char *adapter_path)
 	DBusPendingCall *pending = NULL;
 	const char *root = PROVIDER_ROOT;
 
-	if (!bus_conn || !adapter_path)
+	if (!bus_conn || !bluez_up || !adapter_path)
 		return;
 
 	if (provider_adapter && g_strcmp0(provider_adapter, adapter_path)) {
@@ -134,8 +137,12 @@ static void provider_register(const char *adapter_path)
 		return;
 	}
 
-	dbus_pending_call_set_notify(pending, provider_register_reply, NULL, NULL);
-	dbus_pending_call_unref(pending);
+	provider_pending = pending;
+	if (!dbus_pending_call_set_notify(pending, provider_register_reply, NULL, NULL)) {
+		ofono_error(PLUGIN_NAME ": unable to install provider registration callback");
+		cancel_pending(&provider_pending);
+		provider_state = PROVIDER_NONE;
+	}
 	dbus_message_unref(msg);
 }
 

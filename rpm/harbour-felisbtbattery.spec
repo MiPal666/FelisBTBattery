@@ -1,6 +1,6 @@
 Name:       harbour-felisbtbattery
 Summary:    Bluetooth audio battery monitor and connection control for Sailfish OS
-Version:    1.0.1
+Version:    1.0.2
 Release:    1
 Group:      Qt/Qt
 License:    GPL-3.0-or-later AND GPL-2.0-or-later
@@ -10,7 +10,7 @@ Source0:    %{name}-%{version}.tar.bz2
 Requires:   sailfishsilica-qt5 >= 0.10.9
 Requires:   sailfish-components-bluetooth-qt5
 Requires:   ofono >= 1.29
-Provides:   felisbtbattery-ofono-plugin = 0.1.4
+Provides:   felisbtbattery-ofono-plugin = 0.2.2
 Obsoletes:  felisbtbattery-ofono-plugin < 0.1.5
 
 BuildRequires:  make
@@ -46,13 +46,27 @@ make -C backend DESTDIR=%{buildroot} install
 desktop-file-install --delete-original --dir %{buildroot}%{_datadir}/applications %{buildroot}%{_datadir}/applications/*.desktop
 
 %post
-systemctl try-restart ofono.service >/dev/null 2>&1 || :
-systemctl try-restart bluetooth.service >/dev/null 2>&1 || :
+# Keep the original restart order for a fresh battery handshake.
+# An inactive oFono does not need to load/unload a plugin now.
+if systemctl try-restart ofono.service; then
+    if systemctl is-active --quiet ofono.service; then
+        systemctl try-restart bluetooth.service || echo "FelisBTBattery: Bluetooth restart failed; check bluetooth.service" >&2
+    fi
+else
+    echo "FelisBTBattery: oFono restart failed; Bluetooth restart skipped; check ofono.service" >&2
+fi
 
 %postun
 if [ "$1" -eq 0 ]; then
-    systemctl try-restart ofono.service >/dev/null 2>&1 || :
-    systemctl try-restart bluetooth.service >/dev/null 2>&1 || :
+    # Keep the original restart order for a fresh battery handshake.
+    # An inactive oFono does not need to load/unload a plugin now.
+    if systemctl try-restart ofono.service; then
+        if systemctl is-active --quiet ofono.service; then
+            systemctl try-restart bluetooth.service || echo "FelisBTBattery: Bluetooth restart failed; check bluetooth.service" >&2
+        fi
+    else
+        echo "FelisBTBattery: oFono restart failed; Bluetooth restart skipped; check ofono.service" >&2
+    fi
 fi
 
 %files
