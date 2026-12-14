@@ -46,13 +46,27 @@ make -C backend DESTDIR=%{buildroot} install
 desktop-file-install --delete-original --dir %{buildroot}%{_datadir}/applications %{buildroot}%{_datadir}/applications/*.desktop
 
 %post
-systemctl try-restart ofono.service >/dev/null 2>&1 || :
-systemctl try-restart bluetooth.service >/dev/null 2>&1 || :
+# Keep the original restart order for a fresh battery handshake.
+# An inactive oFono does not need to load/unload a plugin now.
+if systemctl try-restart ofono.service; then
+    if systemctl is-active --quiet ofono.service; then
+        systemctl try-restart bluetooth.service || echo "FelisBTBattery: Bluetooth restart failed; check bluetooth.service" >&2
+    fi
+else
+    echo "FelisBTBattery: oFono restart failed; Bluetooth restart skipped; check ofono.service" >&2
+fi
 
 %postun
 if [ "$1" -eq 0 ]; then
-    systemctl try-restart ofono.service >/dev/null 2>&1 || :
-    systemctl try-restart bluetooth.service >/dev/null 2>&1 || :
+    # Keep the original restart order for a fresh battery handshake.
+    # An inactive oFono does not need to load/unload a plugin now.
+    if systemctl try-restart ofono.service; then
+        if systemctl is-active --quiet ofono.service; then
+            systemctl try-restart bluetooth.service || echo "FelisBTBattery: Bluetooth restart failed; check bluetooth.service" >&2
+        fi
+    else
+        echo "FelisBTBattery: oFono restart failed; Bluetooth restart skipped; check ofono.service" >&2
+    fi
 fi
 
 %files
