@@ -393,8 +393,10 @@ void BluetoothDeviceModel::setDeviceConnected(const QString &objectPath, bool co
         if (m_connectionWatcher != finished)
             return; // Reply from a previous BlueZ owner.
 
-        m_connectionWatcher = nullptr;
         refreshInternal();
+        if (m_connectionWatcher != finished)
+            return; // Owner may have changed during the refresh.
+        m_connectionWatcher = nullptr;
         if (reply.isError()) {
             setOperationStatus(connected
                           ? tr("Connection failed: %1").arg(reply.error().message())
