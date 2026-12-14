@@ -219,9 +219,15 @@ static void emit_percentage_changed(struct battery_ctx *ctx)
 static char *device_suffix_from_remote(const char *remote)
 {
 	char *copy, *p, *result;
+	gsize i;
 
-	if (!remote || !*remote)
+	/* Accept only canonical six-octet Bluetooth addresses. */
+	if (!remote || strlen(remote) != 17)
 		return NULL;
+	for (i = 0; i < 17; i++) {
+		if (i % 3 == 2 ? remote[i] != ':' : !g_ascii_isxdigit(remote[i]))
+			return NULL;
+	}
 
 	copy = g_ascii_strup(remote, -1);
 	for (p = copy; *p; p++) {
@@ -233,6 +239,42 @@ static char *device_suffix_from_remote(const char *remote)
 	return result;
 }
 
+/* A device is a direct child of /org/bluez/hciN, not a GATT child. */
+static gboolean is_device_path(const char *path, const char *suffix)
+{
+	const char *p;
+
+	if (!path || !g_str_has_prefix(path, "/org/bluez/hci"))
+		return FALSE;
+	p = path + strlen("/org/bluez/hci");
+	if (!g_ascii_isdigit(*p))
+		return FALSE;
+	while (g_ascii_isdigit(*p))
+		p++;
+	return !strcmp(p, suffix);
+}
+
+static gboolean entry_has_device_interface(DBusMessageIter *entry)
+{
+	DBusMessageIter interfaces;
+
+	if (!dbus_message_iter_next(entry) ||
+			dbus_message_iter_get_arg_type(entry) != DBUS_TYPE_ARRAY)
+		return FALSE;
+	dbus_message_iter_recurse(entry, &interfaces);
+	while (dbus_message_iter_get_arg_type(&interfaces) == DBUS_TYPE_DICT_ENTRY) {
+		DBusMessageIter iface;
+		const char *name = NULL;
+		dbus_message_iter_recurse(&interfaces, &iface);
+		if (dbus_message_iter_get_arg_type(&iface) == DBUS_TYPE_STRING)
+			dbus_message_iter_get_basic(&iface, &name);
+		if (!g_strcmp0(name, "org.bluez.Device1"))
+			return TRUE;
+		dbus_message_iter_next(&interfaces);
+	}
+	return FALSE;
+}
+
 static gboolean find_device_in_managed_objects(DBusMessage *reply,
 				const char *remote,
 				char **device_path,
@@ -242,7 +284,8 @@ static gboolean find_device_in_managed_objects(DBusMessage *reply,
 	char *suffix;
 	gboolean found = FALSE;
 
-	if (!dbus_message_iter_init(reply, &iter) ||
+	if (!dbus_message_has_signature(reply, "a{oa{sa{sv}}}") ||
+			!dbus_message_iter_init(reply, &iter) ||
 			dbus_message_iter_get_arg_type(&iter) != DBUS_TYPE_ARRAY)
 		return FALSE;
 
@@ -259,14 +302,23 @@ static gboolean find_device_in_managed_objects(DBusMessage *reply,
 		if (dbus_message_iter_get_arg_type(&entry) == DBUS_TYPE_OBJECT_PATH)
 			dbus_message_iter_get_basic(&entry, &path);
 
-		if (path && g_str_has_prefix(path, "/org/bluez/") &&
-				g_str_has_suffix(path, suffix)) {
+		if (is_device_path(path, suffix) && entry_has_device_interface(&entry)) {
 			gsize path_len = strlen(path);
 			gsize suffix_len = strlen(suffix);
+			/* The provider intentionally supports one adapter. Never guess
+			 * which device is correct if the same address occurs twice. */
+			if (found) {
+				g_free(*device_path);
+				g_free(*adapter_path);
+				*device_path = NULL;
+				*adapter_path = NULL;
+				found = FALSE;
+				ofono_warn(PLUGIN_NAME ": ambiguous BlueZ device address");
+				break;
+			}
 			*device_path = g_strdup(path);
 			*adapter_path = g_strndup(path, path_len - suffix_len);
 			found = TRUE;
-			break;
 		}
 		dbus_message_iter_next(&objects);
 	}
