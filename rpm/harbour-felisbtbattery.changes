@@ -1,3 +1,14 @@
+* Mon Dec 14 2026 Michal Kasik <MiPal666@users.noreply.github.com> - 1.0.2-1
+- Rebuild the oFono plugin when any included implementation file changes.
+- Cancel pending D-Bus requests on context destruction, BlueZ loss and plugin shutdown.
+- Validate BlueZ device identity and reject ambiguous device matches.
+- Enable explicit ELF hardening for the bundled plugin.
+- Guard repeated connection requests and retain operation errors across automatic refresh.
+- Render external Bluetooth and D-Bus strings as plain text.
+- Preserve the existing battery handshake restart order and report service restart errors.
+- Keep the existing HFP command handling and application appearance.
+- Add isolated build, lifecycle, identity and RPM scriptlet regression tests.
+
 * Sun Dec 06 2026 Michal Kasik <MiPal666@users.noreply.github.com> - 1.0.1-1
 - Fix application icon corner transparency in all four icon sizes.
 

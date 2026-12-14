@@ -1,6 +1,6 @@
 Name:       harbour-felisbtbattery
 Summary:    Bluetooth audio battery monitor and connection control for Sailfish OS
-Version:    1.0.1
+Version:    1.0.2
 Release:    1
 Group:      Qt/Qt
 License:    GPL-3.0-or-later AND GPL-2.0-or-later
@@ -10,7 +10,7 @@ Source0:    %{name}-%{version}.tar.bz2
 Requires:   sailfishsilica-qt5 >= 0.10.9
 Requires:   sailfish-components-bluetooth-qt5
 Requires:   ofono >= 1.29
-Provides:   felisbtbattery-ofono-plugin = 0.1.4
+Provides:   felisbtbattery-ofono-plugin = 0.2.2
 Obsoletes:  felisbtbattery-ofono-plugin < 0.1.5
 
 BuildRequires:  make
