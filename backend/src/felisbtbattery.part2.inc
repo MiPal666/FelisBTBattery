@@ -280,9 +280,7 @@ static void provider_register(const char *adapter_path);
 static void resolve_device_reply(DBusPendingCall *pending, void *user_data)
 {
 	struct battery_ctx *ctx = user_data;
-	DBusMessage *reply = dbus_pending_call_steal_reply(pending);
-
-	ctx->resolving = FALSE;
+	DBusMessage *reply = finish_pending(&ctx->resolve_pending, pending);
 
 	if (!reply)
 		return;
@@ -294,7 +292,7 @@ static void resolve_device_reply(DBusPendingCall *pending, void *user_data)
 		return;
 	}
 
-	if (!ctx->remote) {
-		const char *remote = ofono_handsfree_card_get_remote(ctx->card);
-		if (remote)
-			ctx->remote = g_strdup(remote);
+	/* The remote address was copied before the request was sent. */
+	if (!bluez_up) {
+		dbus_message_unref(reply);
+		return;

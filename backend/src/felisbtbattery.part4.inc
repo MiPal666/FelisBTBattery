@@ -137,6 +137,8 @@ static void bluez_connect_cb(DBusConnection *connection, void *user_data)
 
 static void bluez_disconnect_cb(DBusConnection *connection, void *user_data)
 {
+	GSList *l;
+
 	(void)connection;
 	(void)user_data;
 
@@ -155,6 +157,20 @@ static void bluez_disconnect_cb(DBusConnection *connection, void *user_data)
 		diagnostics.driver_unregister_count++;
 	}
 
+	/* Cancel requests before clearing state: late replies from the old
+	 * BlueZ instance must not register or expose objects in the new one. */
+	cancel_pending(&provider_pending);
+	for (l = contexts; l; l = l->next) {
+		struct battery_ctx *ctx = l->data;
+		cancel_pending(&ctx->resolve_pending);
+		ctx->exposed = FALSE;
+		g_free(ctx->device_path);
+		ctx->device_path = NULL;
+		g_free(ctx->adapter_path);
+		ctx->adapter_path = NULL;
+		g_free(ctx->battery_path);
+		ctx->battery_path = NULL;
+	}
 	provider_state = PROVIDER_NONE;
 	g_free(provider_adapter);
 	provider_adapter = NULL;
@@ -167,7 +183,7 @@ static void unregister_provider(void)
 	DBusMessage *msg;
 	const char *root = PROVIDER_ROOT;
 
-	if (!bus_conn || provider_state != PROVIDER_REGISTERED ||
+	if (!bus_conn || provider_state == PROVIDER_NONE ||
 			!provider_adapter)
 		return;
 
@@ -212,6 +228,9 @@ static int felisbtbattery_init(void)
 
 static void felisbtbattery_exit(void)
 {
+	/* No asynchronous reference may keep a context or callback alive
+	 * after the oFono plugin cleanup (which subsequently calls dlclose). */
+	cancel_pending(&provider_pending);
 	if (bluez_watch_id) {
 		g_dbus_remove_watch(bus_conn, bluez_watch_id);
 		bluez_watch_id = 0;
@@ -229,6 +248,7 @@ static void felisbtbattery_exit(void)
 
 	while (contexts) {
 		struct battery_ctx *ctx = contexts->data;
+		cancel_pending(&ctx->resolve_pending);
 		ctx_ref(ctx);
 		ofono_emulator_remove_handler(ctx->em, "+BIEV");
 		ofono_emulator_remove_handler(ctx->em, "+XAPL");
