@@ -1,5 +1,6 @@
 PLUGIN := felisbtbattery.so
 SRC := src/felisbtbattery.c
+INC := $(wildcard src/*.inc)
 
 CC ?= gcc
 PKG_CFLAGS := $(shell pkg-config --cflags ofono glib-2.0 dbus-1)
@@ -14,7 +15,7 @@ LDLIBS += $(PKG_LIBS)
 
 all: $(PLUGIN)
 
-$(PLUGIN): $(SRC)
+$(PLUGIN): $(SRC) $(INC)
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(LDFLAGS) -o $@ $< $(LDLIBS)
 
 install: $(PLUGIN)
