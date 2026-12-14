@@ -14,6 +14,7 @@ CoverBackground {
             width: parent.width - 2 * Theme.paddingMedium
             x: Theme.paddingMedium
             horizontalAlignment: Text.AlignHCenter
+            textFormat: Text.PlainText
             text: btModel.coverDeviceName.length > 0
                   ? btModel.coverDeviceName
                   : "Felis BT Battery Audio"

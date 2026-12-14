@@ -37,6 +37,7 @@ Page {
                 width: parent.width - 2 * Theme.horizontalPageMargin
                 x: Theme.horizontalPageMargin
                 visible: btModel.statusText.length > 0
+                textFormat: Text.PlainText
                 text: btModel.statusText
                 color: Theme.errorColor
                 wrapMode: Text.WordWrap
@@ -97,6 +98,7 @@ Page {
 
                         Label {
                             width: parent.width
+                            textFormat: Text.PlainText
                             text: deviceName
                             color: connected ? Theme.primaryColor : Theme.secondaryColor
                             font.pixelSize: Theme.fontSizeMedium
@@ -105,6 +107,7 @@ Page {
 
                         Label {
                             width: parent.width
+                            textFormat: Text.PlainText
                             text: address
                             color: Theme.secondaryColor
                             font.pixelSize: Theme.fontSizeExtraSmall
@@ -138,6 +141,7 @@ Page {
 
                                 Label {
                                     width: parent.width - batteryValue.width - Theme.paddingMedium
+                                    textFormat: Text.PlainText
                                     text: modelData.label || qsTr("Battery")
                                     color: Theme.secondaryColor
                                     font.pixelSize: Theme.fontSizeSmall
@@ -154,6 +158,7 @@ Page {
                             Label {
                                 width: parent.width
                                 visible: modelData.source && modelData.source.length > 0
+                                textFormat: Text.PlainText
                                 text: qsTr("Source: %1").arg(modelData.source || "")
                                 color: Theme.secondaryColor
                                 font.pixelSize: Theme.fontSizeExtraSmall
