@@ -384,16 +384,17 @@ void BluetoothDeviceModel::setDeviceConnected(const QString &objectPath, bool co
     QDBusPendingCallWatcher *watcher =
             new QDBusPendingCallWatcher(m_bus.asyncCall(request), this);
     m_connectionWatcher = watcher;
-    setOperationStatus(connected ? tr("Connecting…") : tr("Disconnecting…"));
 
     connect(watcher, &QDBusPendingCallWatcher::finished,
             this, [this, connected](QDBusPendingCallWatcher *finished) {
         const QDBusPendingReply<> reply = *finished;
-        finished->deleteLater();
-        if (m_connectionWatcher != finished)
+        if (m_connectionWatcher != finished) {
+            finished->deleteLater();
             return; // Reply from a previous BlueZ owner.
+        }
 
         refreshInternal();
+        finished->deleteLater();
         if (m_connectionWatcher != finished)
             return; // Owner may have changed during the refresh.
         m_connectionWatcher = nullptr;
@@ -405,6 +406,7 @@ void BluetoothDeviceModel::setDeviceConnected(const QString &objectPath, bool co
             setOperationStatus(QString());
         }
     });
+    setOperationStatus(connected ? tr("Connecting…") : tr("Disconnecting…"));
 }
 
 void BluetoothDeviceModel::toggleDeviceConnection(const QString &objectPath,
