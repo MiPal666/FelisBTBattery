@@ -124,7 +124,7 @@ QString BluetoothDeviceModel::coverBatteryText() const
 
 QString BluetoothDeviceModel::statusText() const
 {
-    return m_statusText;
+    return m_statusText.isEmpty() ? m_operationStatus : m_statusText;
 }
 
 QString BluetoothDeviceModel::displayName(const QVariantMap &p)
@@ -180,7 +180,22 @@ void BluetoothDeviceModel::setStatusText(const QString &text)
     emit statusTextChanged();
 }
 
+void BluetoothDeviceModel::setOperationStatus(const QString &text)
+{
+    if (m_operationStatus == text)
+        return;
+    m_operationStatus = text;
+    emit statusTextChanged();
+}
+
 void BluetoothDeviceModel::refresh()
+{
+    if (!m_connectionWatcher)
+        setOperationStatus(QString());
+    refreshInternal();
+}
+
+void BluetoothDeviceModel::refreshInternal()
 {
     if (!m_bus.isConnected()) {
         beginResetModel();
@@ -338,42 +353,55 @@ void BluetoothDeviceModel::refresh()
 
 void BluetoothDeviceModel::setDeviceConnected(const QString &objectPath, bool connected)
 {
+    // One user-initiated operation at a time; repeated taps must not enqueue
+    // competing Connect/Disconnect calls while the model is being refreshed.
+    if (m_connectionWatcher)
+        return;
+
     if (!m_bus.isConnected() || objectPath.isEmpty()) {
-        setStatusText(tr("Bluetooth service is not available"));
+        setOperationStatus(tr("Bluetooth service is not available"));
         return;
     }
 
-    QDBusInterface device(QStringLiteral("org.bluez"),
-                          objectPath,
-                          QStringLiteral("org.bluez.Device1"),
-                          m_bus);
-
-    if (!device.isValid()) {
-        setStatusText(tr("Bluetooth device is no longer available"));
-        refresh();
+    const auto it = std::find_if(m_devices.constBegin(), m_devices.constEnd(),
+                                 [&objectPath](const Device &d) {
+        return d.objectPath == objectPath;
+    });
+    if (it == m_devices.constEnd()) {
+        refreshInternal();
+        setOperationStatus(tr("Bluetooth device is no longer available"));
         return;
     }
+    if (it->connected == connected)
+        return;
 
-    setStatusText(connected ? tr("Connecting…") : tr("Disconnecting…"));
-
-    QDBusPendingCall call = device.asyncCall(connected
-                                              ? QStringLiteral("Connect")
-                                              : QStringLiteral("Disconnect"));
-    QDBusPendingCallWatcher *watcher = new QDBusPendingCallWatcher(call, this);
+    // A direct async method call avoids blocking introspection and keeps
+    // the in-flight guard active before any reply can be processed.
+    const QDBusMessage request = QDBusMessage::createMethodCall(
+                QStringLiteral("org.bluez"), objectPath,
+                QStringLiteral("org.bluez.Device1"),
+                connected ? QStringLiteral("Connect") : QStringLiteral("Disconnect"));
+    QDBusPendingCallWatcher *watcher =
+            new QDBusPendingCallWatcher(m_bus.asyncCall(request), this);
+    m_connectionWatcher = watcher;
+    setOperationStatus(connected ? tr("Connecting…") : tr("Disconnecting…"));
 
     connect(watcher, &QDBusPendingCallWatcher::finished,
             this, [this, connected](QDBusPendingCallWatcher *finished) {
-        QDBusPendingReply<> reply = *finished;
+        const QDBusPendingReply<> reply = *finished;
+        finished->deleteLater();
+        if (m_connectionWatcher != finished)
+            return; // Reply from a previous BlueZ owner.
+
+        m_connectionWatcher = nullptr;
+        refreshInternal();
         if (reply.isError()) {
-            setStatusText(connected
+            setOperationStatus(connected
                           ? tr("Connection failed: %1").arg(reply.error().message())
                           : tr("Disconnection failed: %1").arg(reply.error().message()));
         } else {
-            setStatusText(QString());
+            setOperationStatus(QString());
         }
-
-        finished->deleteLater();
-        refresh();
     });
 }
 
@@ -448,7 +476,7 @@ void BluetoothDeviceModel::updateSummary()
 void BluetoothDeviceModel::onBluezObjectManagerSignal(const QDBusMessage &message)
 {
     Q_UNUSED(message)
-    refresh();
+    refreshInternal();
 }
 
 void BluetoothDeviceModel::onBluezPropertiesChanged(const QDBusMessage &message)
@@ -460,7 +488,7 @@ void BluetoothDeviceModel::onBluezPropertiesChanged(const QDBusMessage &message)
     const QString interfaceName = args.at(0).toString();
     if (interfaceName == QStringLiteral("org.bluez.Device1") ||
         interfaceName == QStringLiteral("org.bluez.Battery1")) {
-        refresh();
+        refreshInternal();
     }
 }
 
@@ -468,11 +496,12 @@ void BluetoothDeviceModel::onNameOwnerChanged(const QString &name,
                                                const QString &oldOwner,
                                                const QString &newOwner)
 {
-    Q_UNUSED(oldOwner)
-
-    if (name == QStringLiteral("org.bluez")) {
+    if (name == QStringLiteral("org.bluez") && oldOwner != newOwner) {
+        // A completion from the old owner must not clear a newer operation.
+        m_connectionWatcher = nullptr;
+        setOperationStatus(QString());
         if (newOwner.isEmpty())
             setStatusText(tr("BlueZ stopped"));
-        refresh();
+        refreshInternal();
     }
 }

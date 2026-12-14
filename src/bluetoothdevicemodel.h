@@ -6,6 +6,7 @@
 #include <QVariantList>
 
 class QDBusMessage;
+class QDBusPendingCallWatcher;
 
 class BluetoothDeviceModel : public QAbstractListModel
 {
@@ -75,6 +76,8 @@ private:
     };
 
     void setStatusText(const QString &text);
+    void setOperationStatus(const QString &text);
+    void refreshInternal();
     void updateSummary();
     static QString displayName(const QVariantMap &deviceProperties);
     static QString batteryLabel(const QString &identifier);
@@ -83,6 +86,8 @@ private:
     QDBusConnection m_bus;
     QList<Device> m_devices;
     QString m_statusText;
+    QString m_operationStatus;
+    QDBusPendingCallWatcher *m_connectionWatcher = nullptr;
     int m_pairedCount = 0;
     int m_connectedCount = 0;
     int m_batteryDeviceCount = 0;
