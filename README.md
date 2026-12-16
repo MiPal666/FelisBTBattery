@@ -74,6 +74,12 @@ The bundled plugin does **not** replace the system `ofonod` binary. It is instal
 
 The package restarts oFono after installation so the plugin is loaded, and after final removal so it is unloaded. Upgrades do not intentionally restart it twice.
 
+## Install via Harpoon
+
+Open [Harpoon](https://github.com/JuhaniLehtimaeki/Harpoon), choose **Scan QR code** and scan the code below to add the application and receive future updates from GitHub Releases. Alternatively, add the [repository URL](https://github.com/MiPal666/FelisBTBattery) manually.
+
+<img src="docs/harpoon-qr.svg" alt="Harpoon QR code for FelisBTBattery" width="222">
+
 ## Build
 
 From the project root in the Sailfish SDK environment:
